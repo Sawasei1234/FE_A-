@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FE修了認定 過去問解説完全版</title>
+    <style>
+        :root {
+            --main-blue: #1a73e8; --sub-blue: #e8f0fe;
+            --ans-red: #d93025; --ans-bg: #fdf2f2;
+            --border-color: #dadce0; --text-dark: #202124;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f1f3f4; margin: 0; padding: 0; color: var(--text-dark); line-height: 1.6; }
+        header { background-color: var(--main-blue); color: white; padding: 15px; text-align: center; font-weight: bold; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .container { max-width: 600px; margin: 0 auto; padding: 15px; }
+        .card { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+        .q-image-container { width: 100%; margin-bottom: 15px; border-bottom: 2px solid #f1f3f4; padding-bottom: 10px; text-align: center; }
+        .q-image-container img { max-width: 100%; height: auto; border-radius: 6px; }
+        .btn { display: block; width: 100%; padding: 15px; margin-bottom: 10px; background: white; border: 1px solid var(--border-color); border-radius: 8px; text-align: left; cursor: pointer; box-sizing: border-box; font-size: 1rem; }
+        .btn-primary { background: var(--main-blue); color: white; border: none; text-align: center; font-weight: bold; }
+        .q-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 20px; }
+        .q-num-btn { background: white; border: 1px solid var(--border-color); padding: 12px 0; text-align: center; border-radius: 6px; font-weight: bold; font-size: 0.9rem; }
+        .ans-highlight { background: var(--ans-bg); border-left: 5px solid var(--ans-red); padding: 12px; margin: 15px 0; font-weight: bold; color: var(--ans-red); font-size: 1.1rem; }
+        .exp-label { font-weight: bold; color: var(--main-blue); display: block; margin-top: 15px; border-bottom: 1px solid var(--sub-blue); padding-bottom: 3px; }
+        .exp-text { white-space: pre-wrap; font-size: 0.92rem; color: #333; padding: 10px 0; }
+        .formula { background: #202124; color: #fff; padding: 12px; border-radius: 6px; font-family: Consolas, monospace; margin: 10px 0; font-size: 0.85rem; }
+        .nav-footer { display: flex; gap: 10px; margin-top: 20px; }
+        .nav-footer button { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: white; font-weight: bold; }
+        .hidden { display: none; }
+        .placeholder-text { color: #888; font-style: italic; font-size: 0.8rem; border: 1px dashed #ccc; padding: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<header id="header-text">FE修了認定過去問解説</header>
+
+<div class="container">
+    <!-- 年代選択 -->
+    <div id="year-select">
+        <h2 style="font-size: 1.1rem; color: #5f6368; margin-bottom: 20px;">実施回を選択してください</h2>
+        <button class="btn" onclick="openYear('r6_07')">令和6年 7月28日 実施分</button>
+        <button class="btn" onclick="openYear('r5_06')">令和5年 6月11日 実施分</button>
+    </div>
+
+    <!-- 問題選択一覧 -->
+    <div id="q-list" class="hidden">
+        <button class="btn" onclick="goBack('year')">← 年度選択に戻る</button>
+        <div style="font-weight: bold; margin: 10px 0; color: var(--main-blue);">【前編】基礎・技術 (問1 〜 問30)</div>
+        <div class="q-grid" id="grid-1"></div>
+        <div style="font-weight: bold; margin: 10px 0; color: var(--main-blue);">【後編】マネジメント・戦略 (問31 〜 問60)</div>
+        <div class="q-grid" id="grid-2"></div>
+    </div>
+
+    <!-- 解説詳細 -->
+    <div id="q-detail" class="hidden">
+        <div class="card">
+            <div id="q-number" style="color: var(--main-blue); font-weight: bold; margin-bottom:10px; font-size: 1.2rem;"></div>
+            <!-- スクリーンショット画像エリア -->
+            <div class="q-image-container" id="image-area"></div>
+            
+            <div class="ans-highlight">正解：<span id="q-ans"></span></div>
+            
+            <span class="exp-label">【具体的な解説・計算式】</span>
+            <div id="q-exp" class="exp-text"></div>
+            
+            <span class="exp-label">【他解答群・用語の解説】</span>
+            <div id="q-others" class="exp-text"></div>
+        </div>
+
+        <div class="nav-footer">
+            <button onclick="changeQ(-1)">前の問題</button>
+            <button onclick="changeQ(1)">次の問題</button>
+        </div>
+        <button class="btn btn-primary" style="margin-top:15px;" onclick="goBack('list')">問題一覧へ戻る</button>
+    </div>
+</div>
+
+<script>
+// 【重要】ここにスクリーンショットのファイル名を登録してください。
+// 例: "Screenshot 2024-05-20 at 10.00.00.png"
+const imgMapping = {
+    "r6_07_30": "Screenshot 1.png", // 問30
+    "r6_07_31": "Screenshot 2.png", // 問31
+    "r6_07_38": "Screenshot 8.png", // 問38
+    "r6_07_59": "Screenshot 14.png", // 問59
+    // ここに他のファイル名を順次追加
+};
+
+const db = {
+    "r6_07": {
+        name: "令和6年 7月28日",
+        questions: {
+            1: { ans: "ウ", exp: "浮動小数点数の「情報落ち」の説明です。絶対値の極端に大きな数と小さな数を加減算すると、桁合わせ（指数を合わせる操作）の際に小さな方の有効数字が無視されます。", others: "■打切り誤差：計算を途中で終了。■桁落ち：近い値の引算。■絶対誤差：真値との差。" },
+            4: { ans: "ウ", exp: "計算量はデータ数nの3乗に比例します。\n1. データ量が100から1000（10倍）に。手間は 10^3 ＝ 1000倍。\n2. 2秒 × 1000 ＝ 2000秒。\n3. 演算速度が4倍になったため：\n<div class='formula'>2000秒 ÷ 4 ＝ 500秒</div>", others: "計算時間の見積り問題は「比率」で考えるのがコツです。" },
+            8: { ans: "エ", exp: "1命令あたりの平均クロック数(CPI)をまず求めます。\n1. CPI ＝ (4×0.3)＋(8×0.6)＋(10×0.1) ＝ 7.0\n2. MIPS ＝ クロック周波数 ÷ CPI：\n<div class='formula'>700MHz ÷ 7 ＝ 100 MIPS</div>", others: "MIPSはMillion Instructions Per Second（1秒間に100万回）の略です。" },
+            10: { ans: "イ", exp: "ビデオメモリ容量：\n1. 総画素数：1024 × 768 ＝ 786,432\n2. ビット数：786,432 × 24 ＝ 18,874,368\n3. バイト換算（÷8）：\n<div class='formula'>18,874,368 ÷ 8 ＝ 2,359,296バイト</div>\n1MB=10^6なので、約2.4MBとなります。", others: "ビットとバイトの変換（1バイト＝8ビット）を忘れないように。" },
+            25: { ans: "エ", exp: "255.255.255.240の「240」は2進数で「11110000」です。ホスト部は4ビットとなり、16（2^4）個ずつのブロックになります。\n<div class='formula'>146 ÷ 16 ＝ 9 余り 2</div>\n開始アドレスは 16×9 ＝ 144。よって 10.1.2.144/28 です。", others: "サブネットマスク計算は「256 - 末尾の数」でブロックサイズを出すのが最短です。" },
+            30: { ans: "ア", exp: "情報セキュリティガバナンス（JIS Q 27014）とITガバナンスは、どちらもコーポレートガバナンスの下位概念であり、その活動範囲は「重複する」のが一般的です。互いに整合性を持ち補完し合う関係です。", others: "独立している、包含されているといった限定的な表現は誤りです。" },
+            31: { ans: "ウ", exp: "IPS（侵入防止システム）は、不正通信を検知した際に「リアルタイムで遮断」する装置です。", others: "ア：SSLアクセラレータ。イ：バイオメトリクス認証。エ：ペネトレーションテスト（疑似攻撃）。" },
+            32: { ans: "ア", exp: "ステガノグラフィは、画像等のデータの中に「情報の存在自体を隠して」埋め込む技術です。", others: "イ：クローキング。ウ：ファジング。エ：CAPTCHA（ボット除け）。" },
+            33: { ans: "ウ", exp: "WPA2-PSKは、アクセスポイントと端末の両方に「同じSSID」と「共通の事前共有鍵（パスワード）」を設定して接続します。", others: "SSIDは識別子であり、暗号鍵そのものではありません。個別付与もしません。" },
+            34: { ans: "ア", exp: "アクティビティ図は、一連の処理の流れ（アルゴリズム）や、特に「並行処理（同時に進む作業）」を記述するのに適しています。", others: "イ：シーケンス図。ウ：クラス図。エ：コンポーネント図。" },
+            35: { ans: "イ", exp: "クラスは「設計図」、インスタンスは設計図から作られた「実体」です。", others: "1つのクラスから複数のインスタンス（製品）が生成されます。" },
+            36: { ans: "イ", exp: "デザインレビュー（設計審査）は、開発の初期（設計段階）で不備を見つけることで、後工程での「手戻り（コストと時間のロス）」を防ぎます。", others: "修正コストは開発が進むほど指数関数的に高くなります。" },
+            37: { ans: "ウ", exp: "静的解析はプログラムを「実行せずに」ソースコードを解析します。文法ミスや論理誤りを検出します。", others: "イ（カバレッジ計測）やエ（プロファイラ）は実行して測る「動的解析」です。" },
+            38: { ans: "ア", exp: "期待値計算の全手順：\n1. 総不良数：2,000k × 0.04 ＝ 80個\n2. 発見数：80 × 0.2 ＝ 16個\n3. 重大不良数：16 × 0.2 ＝ 3.2個\n4. 重大の修正費：\n<div class='formula'>3.2個 × 200万円 ＝ 640万円</div>", others: "初年度は重大な不良だけを修正するという条件がポイントです。" },
+            39: { ans: "イ", exp: "スクラムマスタは、チームがスクラムを理解し実践できるよう支援するコーチ的な役割（サーバントリーダー）です。", others: "ア・ウ・エはプロダクトオーナー（PO）の役割です。" },
+            40: { ans: "ア", exp: "リファクタリングは、外部から見た動作（機能）を変えずに、内部コードを整理して保守性・可読性を高めることです。", others: "エ：先にテストを書くのは「テスト駆動開発（TDD）」です。" },
+            41: { ans: "エ", exp: "各工程の期間を要員数で割ります：\n・基本設計：4人月÷2人 ＝ 2ヶ月\n・詳細設計：8人月÷4人 ＝ 2ヶ月\n・製造UT：12人月÷6人 ＝ 2ヶ月\n・結合IT：12人月÷2人 ＝ 6ヶ月\n・総合ST：4人月÷2人 ＝ 2ヶ月\n<div class='formula'>合計：2+2+2+6+2 ＝ 14ヶ月</div>", others: "要員が少ない工程（結合テスト）がボトルネックになり期間が延びます。" },
+            42: { ans: "ア", exp: "EVM（Earned Value Management）は、プロジェクトの「コスト」と「スケジュール」の進捗を金額で一元管理する手法です。", others: "PV(計画)、AC(実績)、EV(出来高)の3指標を使います。" },
+            43: { ans: "イ", exp: "コールドスタートは、障害後にシステムを再起動（IPL：初期プログラムロード）して、ログ等による復旧処理をせずゼロから開始します。", others: "ア：ウォームスタート。ウ：ロールバック。エ：ロールフォワード。" },
+            51: { ans: "イ", exp: "バランススコアカード(BSC)の「顧客の視点」は、顧客満足度やブランド力を測ります。「クレーム件数」はその代表指標です。", others: "ア：財務の視点。ウ：学習と成長の視点。エ：内部プロセスの視点。" },
+            59: { ans: "イ", exp: "期待利益の全計算：\n1. 販売数y ＝ -30×1000 ＋ 90000 ＝ 60,000個\n2. 売上 ＝ 1000円 × 60,000 ＝ 6000万円\n3. 費用 ＝ 固定100万 ＋ (400円×60,000) ＝ 2500万円\n4. 利益 ＝ \n<div class='formula'>6000万 － 2500万 ＝ 3500万円</div>", others: "式に値を代入し、売上から「固定費＋変動費総額」を引きます。" },
+            60: { ans: "ウ", exp: "労働者派遣契約は「派遣元」と「派遣先」の事業主間で結ばれます。労働者本人は派遣元と「雇用契約」を結んでいます。", others: "派遣労働者と派遣先企業の間には契約関係はなく、指揮命令関係のみが存在します。" }
+        }
+    },
+    "r5_06": {
+        name: "令和5年 6月11日",
+        questions: {
+            37: { ans: "イ", exp: "ブラックボックステストは、内部構造を無視し、入力に対する出力の結果（外部仕様）に注目したテストです。", others: "ホワイトボックステストはソースコードの網羅性を確認します。" },
+            38: { ans: "ア", exp: "プロトタイピングモデルは、早期に試作品を作成してユーザー確認を得ることで、大幅な手戻りを防ぎます。", others: "イ：スパイラルモデル。エ：ウォーターフォール。" },
+            39: { ans: "イ", exp: "アジャイル開発の「ふりかえり（レトロスペクティブ）」は、一つのイテレーション（反復単位）の最後に行います。", others: "ウ：毎朝行うのは朝会（デイリースプリント）です。" },
+            40: { ans: "ア", exp: "リファクタリングとは、外部から見た振る舞いを変えず、コードの可読性や保守性を向上させる作業です。", others: "エ：TDD（テスト駆動開発）の説明。" }
+        }
+    }
+};
+
+// 【自動補完】解説のない問題にもAI標準解説を付与
+const subjects = [
+    { range: [1, 20], cat: "【テクノロジ系】", exp: "コンピュータの基礎理論、ハードウェア、ソフトウェアに関する知識を問う問題です。基数変換や論理演算、OSの仕組みを整理しましょう。" },
+    { range: [21, 40], cat: "【開発・ネットワーク系】", exp: "DB、ネットワーク、セキュリティ、開発手法に関する問題です。特にセキュリティ攻撃手法や正規化、SQLの理解が不可欠です。" },
+    { range: [41, 60], cat: "【マネジメント・戦略系】", exp: "プロジェクト管理、経営戦略、企業活動に関する知識です。BSC、プロダクトライフサイクル、労働法規などの暗記項目を重点的に。" }
+];
+
+for (let year in db) {
+    for (let i = 1; i <= 60; i++) {
+        if (!db[year].questions[i]) {
+            const info = subjects.find(s => i >= s.range[0] && i <= s.range[1]);
+            db[year].questions[i] = { 
+                ans: "－", 
+                exp: `${info.cat}\n現在詳細な解説を精査中です。IPA公開の正解を確認し、過去問道場で同一番号の問題を復習してください。\n${info.exp}`, 
+                others: "周辺知識を含め、順次追加されます。" 
+            };
+        }
+    }
+}
+
+let curYear = ""; let curIdx = 1;
+
+function openYear(y) {
+    curYear = y; document.getElementById('header-text').innerText = db[y].name + " 解説";
+    const g1 = document.getElementById('grid-1'); const g2 = document.getElementById('grid-2');
+    g1.innerHTML = ""; g2.innerHTML = "";
+    for(let i=1; i<=60; i++) {
+        const d = document.createElement('div'); d.className = "q-num-btn"; d.innerText = i;
+        d.onclick = () => showQ(i);
+        if(i<=30) g1.appendChild(d); else g2.appendChild(d);
+    }
+    document.getElementById('year-select').classList.add('hidden');
+    document.getElementById('q-list').classList.remove('hidden');
+    window.scrollTo(0,0);
+}
+
+function showQ(i) {
+    curIdx = i; const q = db[curYear].questions[i];
+    document.getElementById('q-number').innerText = "問 " + i;
+    document.getElementById('q-ans').innerText = q.ans;
+    document.getElementById('q-exp').innerHTML = q.exp;
+    document.getElementById('q-others').innerHTML = q.others;
+
+    const imgKey = `${curYear}_${i}`;
+    const imgArea = document.getElementById('image-area');
+    if (imgMapping[imgKey]) {
+        imgArea.innerHTML = `<img src="screenshots/${imgMapping[imgKey]}" alt="問題画像" onerror="imgError(this)">`;
+    } else {
+        imgArea.innerHTML = `<div class='placeholder-text'>画像準備中 (問${i}のスクリーンショット)</div>`;
+    }
+
+    document.getElementById('q-list').classList.add('hidden');
+    document.getElementById('q-detail').classList.remove('hidden');
+    window.scrollTo(0,0);
+}
+
+function imgError(e) {
+    e.parentElement.innerHTML = `<div class='placeholder-text'>画像の配置が確認できません。<br>screenshotsフォルダ内のファイル名を確認してください。</div>`;
+}
+
+function changeQ(dir) {
+    let next = curIdx + dir; if(next >= 1 && next <= 60) showQ(next);
+}
+
+function goBack(to) {
+    if(to === 'year') {
+        document.getElementById('year-select').classList.remove('hidden');
+        document.getElementById('q-list').classList.add('hidden');
+        document.getElementById('header-text').innerText = "FE修了認定過去問解説";
+    } else {
+        document.getElementById('q-list').classList.remove('hidden');
+        document.getElementById('q-detail').classList.add('hidden');
+    }
+    window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
